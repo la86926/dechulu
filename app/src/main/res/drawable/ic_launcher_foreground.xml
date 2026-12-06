@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo DeChulu: sticker tornasol con la esquina doblada y ondas de sonido (mismo que la extensión). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.47" android:scaleY="0.47" android:translateX="23.92" android:translateY="23.92">
+        <path android:pathData="M30,8h68a22,22 0,0 1,22 22v44L74,120H30A22,22 0,0 1,8 98V30A22,22 0,0 1,30 8z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="8" android:startY="8" android:endX="120" android:endY="120">
+                    <item android:offset="0" android:color="#FFFF5FA2" />
+                    <item android:offset="0.35" android:color="#FFB57CFF" />
+                    <item android:offset="0.65" android:color="#FF5CC8FF" />
+                    <item android:offset="1" android:color="#FF9CF5B4" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:fillColor="#EBFFFFFF" android:pathData="M120,74H90a16,16 0,0 0,-16 16v30z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M38.5,50a4.5,4.5 0,0 1,4.5 4.5v19a4.5,4.5 0,0 1,-9 0v-19a4.5,4.5 0,0 1,4.5 -4.5z M54.5,38a4.5,4.5 0,0 1,4.5 4.5v43a4.5,4.5 0,0 1,-9 0v-43a4.5,4.5 0,0 1,4.5 -4.5z M70.5,46a4.5,4.5 0,0 1,4.5 4.5v27a4.5,4.5 0,0 1,-9 0v-27a4.5,4.5 0,0 1,4.5 -4.5z M86.5,56a4.5,4.5 0,0 1,4.5 4.5v7a4.5,4.5 0,0 1,-9 0v-7a4.5,4.5 0,0 1,4.5 -4.5z" />
+    </group>
+</vector>

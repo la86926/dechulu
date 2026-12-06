@@ -1,0 +1,64 @@
+# Compila DeChulu.apk en cada cambio y lo publica en Releases.
+# Enlace fijo de descarga: https://github.com/la86926/dechulu/releases/latest/download/DeChulu.apk
+name: Compilar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.x"
+          cache-dependency-path: engine/go.sum
+
+      - name: SDK de Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null || true
+
+      # El motor de WhatsApp se compila desde su código fuente (engine/). Si falla, se usa el incluido.
+      - name: Motor de WhatsApp (código fuente)
+        id: engine
+        continue-on-error: true
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          bash engine/build.sh
+
+      - name: Motor incluido (respaldo)
+        if: steps.engine.outcome != 'success'
+        run: |
+          echo "::warning::No se pudo recompilar el motor; se usa app/libs/waengine.aar del repositorio."
+          git checkout -- app/libs/waengine.aar engine/go.mod engine/go.sum || true
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Compilar APK
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Preparar archivo
+        run: |
+          v=$(sed -n 's/^val appVersion = "\(.*\)"/\1/p' app/build.gradle.kts)
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk dist/DeChulu.apk
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: DeChulu ${{ env.VERSION }}
+          body: "Descarga **DeChulu.apk** en tu Android y ábrelo para instalarlo. Necesita Android 10 o más reciente para los stickers con sonido."
+          files: dist/DeChulu.apk
+          make_latest: "true"
