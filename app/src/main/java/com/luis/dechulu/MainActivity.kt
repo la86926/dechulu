@@ -3,6 +3,8 @@ package com.luis.dechulu
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -11,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -133,11 +136,34 @@ class MainActivity : Activity() {
             }
         }
 
+        web.addJavascriptInterface(AndroidBridge(), "DeChuluAndroid")
+
         if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { handleBack() }
         }
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl(waUrl)
+    }
+
+    /** Lo que la pantalla de vinculación puede pedirle al teléfono: abrir WhatsApp y copiar el código. */
+    inner class AndroidBridge {
+        @JavascriptInterface
+        fun openWhatsApp(): Boolean {
+            val pm = packageManager
+            val intent = pm.getLaunchIntentForPackage("com.whatsapp")
+                ?: pm.getLaunchIntentForPackage("com.whatsapp.w4b")
+                ?: return false
+            runOnUiThread { startActivity(intent) }
+            return true
+        }
+
+        @JavascriptInterface
+        fun copy(text: String) {
+            runOnUiThread {
+                val cm = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("Código de WhatsApp", text))
+            }
+        }
     }
 
     /** User-agent de Chrome de escritorio con la versión real del WebView (WhatsApp Web no abre en modo móvil). */

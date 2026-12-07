@@ -492,17 +492,35 @@
     background: #0B0B0C; color: #F7F6F2; font: 700 15px/1 var(--sans); letter-spacing: -.02em; box-shadow: 0 10px 30px -8px rgba(0,0,0,.45); }
   .launch .m { width: 40px; height: 40px; }
   .wrap.app.ready:not(.open) .launch { display: flex; }
-  .loginbar { position: absolute; display: none; pointer-events: auto; padding: 16px; border-radius: 20px; background: #0B0B0C; color: #F7F6F2; font: 600 13.5px/1.4 var(--sans); letter-spacing: -.01em; box-shadow: 0 10px 30px -8px rgba(0,0,0,.45); }
-  .loginbar .lt { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font: 700 16px/1.2 var(--sans); letter-spacing: -.03em; }
-  .loginbar .lt .m { width: 30px; height: 30px; flex: none; }
-  .loginbar .lb { margin-top: 12px; width: 100%; height: 48px; border: 0; border-radius: 14px; cursor: pointer; background: var(--irid); color: #0B0B0C; font: 700 15px/1 var(--sans); letter-spacing: -.02em; }
-  .loginbar .lb[hidden] { display: none; }
-  .loginbar.min { padding: 10px 14px; cursor: pointer; }
-  .loginbar.min .lt { margin: 0; font-size: 14px; }
-  .loginbar.min .lt::after { content: "Ver pasos"; margin-left: auto; font: 600 12px/1 var(--sans); opacity: .6; }
-  .loginbar.min > :not(.lt) { display: none; }
-  .loginbar b { background: var(--irid); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .wrap.app:not(.ready) .loginbar { display: block; }
+  .login { position: absolute; display: none; flex-direction: column; pointer-events: auto; background: var(--paper); overflow-y: auto; padding: 28px 24px 24px; }
+  .wrap.app:not(.ready):not(.showwa) .login { display: flex; }
+  .login .brand { display: flex; align-items: center; gap: 10px; }
+  .login .brand .m { width: 34px; height: 34px; }
+  .login h1 { margin: 34px 0 10px; font-size: 40px; line-height: .98; font-weight: 750; letter-spacing: -.055em; }
+  .login h1 i { font-style: normal; background: var(--irid); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .login .sub { font-size: 14px; line-height: 1.45; color: var(--mute); letter-spacing: -.01em; }
+  .login .field { margin-top: 26px; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 16px; border-radius: 18px; background: var(--card); box-shadow: 0 0 0 1px var(--line); transition: box-shadow .3s; }
+  .login .field:focus-within { box-shadow: 0 0 0 2px var(--ink); }
+  .login .field input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--ink); font: 700 22px/1 var(--sans); letter-spacing: -.02em; padding: 12px 0; }
+  .login .ask { margin-top: 12px; height: 56px; border: 0; border-radius: 18px; cursor: pointer; background: var(--ink); color: var(--paper); font: 700 16px/1 var(--sans); letter-spacing: -.02em; }
+  .login .ask:disabled { opacity: .55; }
+  .login .code { display: none; margin-top: 26px; }
+  .login.has .code { display: block; }
+  .login .boxes { display: flex; justify-content: space-between; gap: 5px; margin: 10px 0 14px; }
+  .login .boxes span { flex: 1; display: grid; place-items: center; height: 58px; border-radius: 13px; background: var(--card); box-shadow: 0 0 0 1px var(--line); font: 700 26px/1 var(--mono); letter-spacing: 0; }
+  .login .boxes span.dash { flex: 0 0 10px; background: none; box-shadow: none; color: var(--mute); }
+  .login .acts { display: flex; gap: 8px; }
+  .login .acts button { flex: 1; height: 48px; border: 0; border-radius: 15px; cursor: pointer; font: 700 14.5px/1 var(--sans); letter-spacing: -.02em; }
+  .login .acts .wa { background: var(--irid); color: #0B0B0C; }
+  .login .acts .cp { background: var(--soft); color: var(--ink); }
+  .login ol { margin: 18px 0 0 18px; font-size: 13.5px; line-height: 1.5; color: var(--ink); letter-spacing: -.01em; }
+  .login ol b { font-weight: 700; }
+  .login .msg { margin-top: 12px; min-height: 18px; font: 600 13px/1.4 var(--sans); color: var(--mute); }
+  .login .msg.err { color: #FF3B5C; }
+  .login .sp { flex: 1; min-height: 20px; }
+  .login .alt { align-self: center; border: 0; background: none; cursor: pointer; color: var(--mute); font: 600 13px/1 var(--sans); text-decoration: underline; padding: 8px; }
+  .backlogin { position: absolute; display: none; pointer-events: auto; height: 46px; padding: 0 18px; border: 0; border-radius: 999px; cursor: pointer; background: #0B0B0C; color: #F7F6F2; font: 700 14px/1 var(--sans); box-shadow: 0 10px 30px -8px rgba(0,0,0,.45); }
+  .wrap.app.showwa:not(.ready) .backlogin { display: block; }
   `;
 
   // ------------------------------------------------------------------ línea de tiempo
@@ -857,34 +875,64 @@
 
     const panel = h("div", { class: "panel" }, head, scroll, foot);
     const launch = h("button", { class: "launch" }, h("div", { class: "m", html: MARK }), "Crear sticker");
-    const loginBtn = h("button", { class: "lb", hidden: true }, "Vincular con mi número");
-    const loginbar = h("div", { class: "loginbar" },
-      h("div", { class: "lt" }, h("div", { class: "m", html: MARK }), "Vincula tu WhatsApp"),
-      h("div", { html: "Toca <b>«Vincular con el número de teléfono»</b>, escribe tu número y WhatsApp te mostrará un <b>código</b>. En la app de WhatsApp: <b>Dispositivos vinculados → Vincular un dispositivo → Vincular con el número de teléfono</b>, y escribe ese código. Luego se abre <b>DeChulu</b>." }),
-      loginBtn);
-    // Busca en la página de WhatsApp Web el enlace para vincular con el número de teléfono.
-    const findPhoneLink = () => {
-      const re = /(n[uú]mero de tel[eé]fono|phone number)/i;
-      const els = document.querySelectorAll('[role="button"], button, a, span, div');
-      for (const el of els) {
-        if (el.closest("#dechulu-root")) continue;
-        const t = (el.textContent || "").trim();
-        if (t.length > 0 && t.length < 60 && re.test(t) && el.offsetParent !== null && !el.querySelector('[role="button"], button')) return el;
-      }
-      return null;
-    };
-    loginBtn.addEventListener("click", () => {
-      const el = findPhoneLink();
-      if (el) { el.scrollIntoView({ block: "center" }); el.click(); }
-      loginbar.classList.add("min"); // se encoge para no tapar el número ni el código
-      lastFit = ""; fitApp();
+    // Pantalla de vinculación (solo en el APK): pide el código de WhatsApp con tu número.
+    const phoneIn = h("input", { type: "tel", inputmode: "tel", autocomplete: "tel", placeholder: "+51 987 654 321" });
+    phoneIn.value = store.get("phone", "+51 ");
+    const askB = h("button", { class: "ask" }, "Pedir código");
+    const boxes = h("div", { class: "boxes" });
+    const waB = h("button", { class: "wa" }, "Abrir WhatsApp");
+    const cpB = h("button", { class: "cp" }, "Copiar código");
+    const lmsg = h("div", { class: "msg" });
+    const altB = h("button", { class: "alt" }, "Usar la página de WhatsApp Web");
+    const login = h("div", { class: "login" },
+      h("div", { class: "brand" }, h("div", { class: "m", html: MARK }), h("div", { class: "word", html: "De<b>Chulu</b>" })),
+      h("h1", { html: "Vincula tu<br><i>WhatsApp.</i>" }),
+      h("div", { class: "sub" }, "Solo la primera vez. Es el mismo inicio de sesión de WhatsApp Web, con un código de WhatsApp."),
+      h("label", { class: "field" }, phoneIn), askB,
+      h("div", { class: "code" },
+        h("div", { class: "cap" }, "Tu código"), boxes,
+        h("div", { class: "acts" }, cpB, waB),
+        h("ol", { html: "<li>En WhatsApp toca la <b>notificación</b> que te llegó, o ve a <b>Dispositivos vinculados → Vincular un dispositivo</b>.</li><li>Elige <b>Vincular con el número de teléfono</b>.</li><li>Escribe este código. DeChulu se abre solo.</li>" })),
+      lmsg, h("div", { class: "sp" }), altB);
+    const backLogin = h("button", { class: "backlogin" }, "← Volver a DeChulu");
+    let codeTimer = 0;
+    function showCode(code) {
+      const c = code.replace(/[^0-9A-Za-z]/g, "").toUpperCase();
+      boxes.innerHTML = "";
+      [...c].forEach((ch, i) => { if (i === 4 && c.length === 8) boxes.append(h("span", { class: "dash" }, "–")); boxes.append(h("span", null, ch)); });
+      login.classList.add("has");
+      cpB.onclick = () => {
+        try { if (window.DeChuluAndroid) window.DeChuluAndroid.copy(c); else navigator.clipboard.writeText(c); lmsg.className = "msg"; lmsg.textContent = "Código copiado."; } catch (e) { /* */ }
+      };
+    }
+    async function askCode() {
+      const phone = phoneIn.value;
+      store.set("phone", phone);
+      askB.disabled = true; askB.textContent = "Pidiendo código…";
+      lmsg.className = "msg"; lmsg.textContent = "";
+      try {
+        const code = await WAAS.wa.requestLinkCode(phone);
+        showCode(code);
+        lmsg.textContent = "El código cambia cada pocos minutos. Si vence, pide otro.";
+        askB.textContent = "Pedir otro código";
+        clearTimeout(codeTimer);
+        codeTimer = setTimeout(() => { if (!wrap.classList.contains("ready")) { login.classList.remove("has"); lmsg.textContent = "El código venció. Pide otro."; } }, 170000);
+      } catch (e) {
+        log("warn", "vincular:error", e);
+        lmsg.className = "msg err";
+        lmsg.textContent = (e && e.message) || "No se pudo pedir el código. Revisa tu conexión e inténtalo otra vez.";
+        askB.textContent = "Pedir código";
+      } finally { askB.disabled = false; }
+    }
+    askB.addEventListener("click", askCode);
+    phoneIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); askCode(); } });
+    waB.addEventListener("click", () => {
+      try { if (window.DeChuluAndroid && window.DeChuluAndroid.openWhatsApp()) return; } catch (e) { /* */ }
+      lmsg.className = "msg"; lmsg.textContent = "Abre WhatsApp en tu teléfono.";
     });
-    loginbar.addEventListener("click", (e) => {
-      if (e.composedPath().includes(loginBtn)) return;
-      if (loginbar.classList.contains("min")) { loginbar.classList.remove("min"); lastFit = ""; fitApp(); }
-    });
-    if (APP) setInterval(() => { if (!wrap.classList.contains("ready")) loginBtn.hidden = !findPhoneLink(); }, 1500);
-    const wrap = h("div", { class: "wrap" + (APP ? " app" : "") }, panel, launch, loginbar);
+    altB.addEventListener("click", () => { wrap.classList.add("showwa"); lastFit = ""; fitApp(); });
+    backLogin.addEventListener("click", () => { wrap.classList.remove("showwa"); lastFit = ""; fitApp(); });
+    const wrap = h("div", { class: "wrap" + (APP ? " app" : "") }, panel, launch, login, backLogin);
     root.append(wrap, fileIn, audioIn);
     fitSeg.set(S.fit); fontSeg.set(S.font);
 
@@ -1001,11 +1049,11 @@
       const key = [vv.width, vv.height, vv.offsetLeft, vv.offsetTop, W, wrap.clientHeight].join(",");
       if (key === lastFit) return;
       lastFit = key;
-      for (const el of [panel, launch, loginbar]) el.style.zoom = z;
+      for (const el of [panel, launch, login, backLogin]) el.style.zoom = z;
       Object.assign(panel.style, { left: vv.offsetLeft / z + "px", top: vv.offsetTop / z + "px", width: vv.width / z + "px", height: vv.height / z + "px" });
       Object.assign(launch.style, { left: vv.offsetLeft / z + 16 + "px", top: (vv.offsetTop + vv.height) / z - 76 + "px" });
-      const H = wrap.clientHeight || window.innerHeight;
-      Object.assign(loginbar.style, { left: vv.offsetLeft / z + 12 + "px", top: "auto", bottom: (H - vv.offsetTop - vv.height) / z + 12 + "px", width: vv.width / z - 24 + "px" });
+      Object.assign(login.style, { left: vv.offsetLeft / z + "px", top: vv.offsetTop / z + "px", width: vv.width / z + "px", height: vv.height / z + "px" });
+      Object.assign(backLogin.style, { left: vv.offsetLeft / z + 16 + "px", top: (vv.offsetTop + vv.height) / z - 66 + "px" });
     }
     if (APP && window.visualViewport) {
       window.visualViewport.addEventListener("resize", fitApp);
@@ -1598,7 +1646,7 @@
     WAAS.togglePanel = toggle;
     launch.addEventListener("click", open);
     // El APK avisa cuando WhatsApp ya inició sesión: aparece el botón y se abre el panel.
-    WAAS.appReady = () => { if (!APP || wrap.classList.contains("ready")) return; wrap.classList.add("ready"); lastFit = ""; fitApp(); open(); };
+    WAAS.appReady = () => { if (!APP || wrap.classList.contains("ready")) return; clearTimeout(codeTimer); wrap.classList.add("ready"); wrap.classList.remove("showwa"); lastFit = ""; fitApp(); open(); };
     WAAS.appLoggedOut = () => { if (!APP || !wrap.classList.contains("ready")) return; wrap.classList.remove("ready"); close(); lastFit = ""; fitApp(); };
     // Botón «Atrás» de Android: primero cierra el panel.
     window.DECHULU_BACK = () => { if (wrap.classList.contains("open")) { close(); return true; } return false; };

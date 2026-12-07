@@ -158,6 +158,22 @@
     return ns("WAWebChatCollection").ChatCollection.getActive() || null;
   };
 
+  // Código de vinculación con el número de teléfono (el mismo que da «Vincular con el número de teléfono»
+  // en WhatsApp Web). El número va solo con dígitos y código de país, sin «+». Devuelve 8 caracteres.
+  W.requestLinkCode = async function (phone) {
+    const digits = String(phone || "").replace(/\D/g, "");
+    if (digits.length < 8) throw new Error("Escribe tu número completo, con el código de país (+51…)");
+    for (let i = 0; i < 60 && !hasLoader(); i++) await new Promise((r) => setTimeout(r, 500));
+    const A = await load("WAWebAltDeviceLinkingApi", 30000);
+    if (!A || typeof A.startAltLinkingFlow !== "function") throw new Error("Esta versión de WhatsApp Web no permite pedir el código desde aquí");
+    try { A.setPairingType && A.setPairingType("ALT_DEVICE_LINKING"); } catch (e) { log("warn", "vincular:tipo", e); }
+    if (A.initializeAltDeviceLinking) await A.initializeAltDeviceLinking();
+    const code = await A.startAltLinkingFlow(digits, true);
+    log("info", "vincular:codigo", { largo: code ? String(code).length : 0 });
+    if (!code) throw new Error("WhatsApp no devolvió un código. Inténtalo otra vez.");
+    return String(code);
+  };
+
   // ¿Ya hay sesión iniciada? En la pantalla del código QR los módulos existen, pero todavía no hay número propio.
   W.isLoggedIn = function () {
     try {
