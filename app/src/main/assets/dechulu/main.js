@@ -10,7 +10,7 @@
       try {
         if (WAAS.wa.hasLoader()) {
           const CC = WAAS.wa.ns("WAWebChatCollection");
-          if (CC && CC.ChatCollection) return Date.now() - t0;
+          if (CC && CC.ChatCollection && WAAS.wa.isLoggedIn()) return Date.now() - t0;
         }
       } catch (e) { /* aún cargando */ }
       await new Promise((r) => setTimeout(r, 1000));
@@ -28,6 +28,14 @@
       const ms = await waitForWA();
       WAAS.info("wa:listo", { ms });
       if (WAAS.appReady) WAAS.appReady(); // APK: abre DeChulu cuando ya hay sesión
+      if (window.DECHULU_APP) {
+        // Si la sesión se cierra, se aparta el panel para que se vea otra vez la vinculación.
+        setInterval(() => {
+          let ok = false;
+          try { ok = WAAS.wa.isLoggedIn(); } catch (e) { ok = false; }
+          if (ok) WAAS.appReady(); else if (WAAS.appLoggedOut) WAAS.appLoggedOut();
+        }, 3000);
+      }
       // Las opciones (AB props) de la cuenta llegan unos segundos después de cargar la interfaz.
       await new Promise((r) => setTimeout(r, 8000));
       await WAAS.wa.diagnose();

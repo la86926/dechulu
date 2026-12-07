@@ -492,7 +492,15 @@
     background: #0B0B0C; color: #F7F6F2; font: 700 15px/1 var(--sans); letter-spacing: -.02em; box-shadow: 0 10px 30px -8px rgba(0,0,0,.45); }
   .launch .m { width: 40px; height: 40px; }
   .wrap.app.ready:not(.open) .launch { display: flex; }
-  .loginbar { position: absolute; display: none; pointer-events: none; padding: 12px 16px; border-radius: 16px; background: #0B0B0C; color: #F7F6F2; font: 600 13.5px/1.35 var(--sans); letter-spacing: -.01em; box-shadow: 0 10px 30px -8px rgba(0,0,0,.45); }
+  .loginbar { position: absolute; display: none; pointer-events: auto; padding: 16px; border-radius: 20px; background: #0B0B0C; color: #F7F6F2; font: 600 13.5px/1.4 var(--sans); letter-spacing: -.01em; box-shadow: 0 10px 30px -8px rgba(0,0,0,.45); }
+  .loginbar .lt { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font: 700 16px/1.2 var(--sans); letter-spacing: -.03em; }
+  .loginbar .lt .m { width: 30px; height: 30px; flex: none; }
+  .loginbar .lb { margin-top: 12px; width: 100%; height: 48px; border: 0; border-radius: 14px; cursor: pointer; background: var(--irid); color: #0B0B0C; font: 700 15px/1 var(--sans); letter-spacing: -.02em; }
+  .loginbar .lb[hidden] { display: none; }
+  .loginbar.min { padding: 10px 14px; cursor: pointer; }
+  .loginbar.min .lt { margin: 0; font-size: 14px; }
+  .loginbar.min .lt::after { content: "Ver pasos"; margin-left: auto; font: 600 12px/1 var(--sans); opacity: .6; }
+  .loginbar.min > :not(.lt) { display: none; }
   .loginbar b { background: var(--irid); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .wrap.app:not(.ready) .loginbar { display: block; }
   `;
@@ -849,7 +857,33 @@
 
     const panel = h("div", { class: "panel" }, head, scroll, foot);
     const launch = h("button", { class: "launch" }, h("div", { class: "m", html: MARK }), "Crear sticker");
-    const loginbar = h("div", { class: "loginbar", html: "Inicia sesión en WhatsApp: toca <b>«Vincular con el número de teléfono»</b> y sigue los pasos. Luego se abrirá <b>DeChulu</b>." });
+    const loginBtn = h("button", { class: "lb", hidden: true }, "Vincular con mi número");
+    const loginbar = h("div", { class: "loginbar" },
+      h("div", { class: "lt" }, h("div", { class: "m", html: MARK }), "Vincula tu WhatsApp"),
+      h("div", { html: "Toca <b>«Vincular con el número de teléfono»</b>, escribe tu número y WhatsApp te mostrará un <b>código</b>. En la app de WhatsApp: <b>Dispositivos vinculados → Vincular un dispositivo → Vincular con el número de teléfono</b>, y escribe ese código. Luego se abre <b>DeChulu</b>." }),
+      loginBtn);
+    // Busca en la página de WhatsApp Web el enlace para vincular con el número de teléfono.
+    const findPhoneLink = () => {
+      const re = /(n[uú]mero de tel[eé]fono|phone number)/i;
+      const els = document.querySelectorAll('[role="button"], button, a, span, div');
+      for (const el of els) {
+        if (el.closest("#dechulu-root")) continue;
+        const t = (el.textContent || "").trim();
+        if (t.length > 0 && t.length < 60 && re.test(t) && el.offsetParent !== null && !el.querySelector('[role="button"], button')) return el;
+      }
+      return null;
+    };
+    loginBtn.addEventListener("click", () => {
+      const el = findPhoneLink();
+      if (el) { el.scrollIntoView({ block: "center" }); el.click(); }
+      loginbar.classList.add("min"); // se encoge para no tapar el número ni el código
+      lastFit = ""; fitApp();
+    });
+    loginbar.addEventListener("click", (e) => {
+      if (e.composedPath().includes(loginBtn)) return;
+      if (loginbar.classList.contains("min")) { loginbar.classList.remove("min"); lastFit = ""; fitApp(); }
+    });
+    if (APP) setInterval(() => { if (!wrap.classList.contains("ready")) loginBtn.hidden = !findPhoneLink(); }, 1500);
     const wrap = h("div", { class: "wrap" + (APP ? " app" : "") }, panel, launch, loginbar);
     root.append(wrap, fileIn, audioIn);
     fitSeg.set(S.fit); fontSeg.set(S.font);
@@ -964,13 +998,14 @@
       if (!vv) return;
       const W = Math.min(screen.width || 400, 560);
       const z = vv.width / W;
-      const key = [vv.width, vv.height, vv.offsetLeft, vv.offsetTop, W].join(",");
+      const key = [vv.width, vv.height, vv.offsetLeft, vv.offsetTop, W, wrap.clientHeight].join(",");
       if (key === lastFit) return;
       lastFit = key;
       for (const el of [panel, launch, loginbar]) el.style.zoom = z;
       Object.assign(panel.style, { left: vv.offsetLeft / z + "px", top: vv.offsetTop / z + "px", width: vv.width / z + "px", height: vv.height / z + "px" });
       Object.assign(launch.style, { left: vv.offsetLeft / z + 16 + "px", top: (vv.offsetTop + vv.height) / z - 76 + "px" });
-      Object.assign(loginbar.style, { left: vv.offsetLeft / z + 12 + "px", top: vv.offsetTop / z + 12 + "px", width: vv.width / z - 24 + "px" });
+      const H = wrap.clientHeight || window.innerHeight;
+      Object.assign(loginbar.style, { left: vv.offsetLeft / z + 12 + "px", top: "auto", bottom: (H - vv.offsetTop - vv.height) / z + 12 + "px", width: vv.width / z - 24 + "px" });
     }
     if (APP && window.visualViewport) {
       window.visualViewport.addEventListener("resize", fitApp);
@@ -1563,7 +1598,8 @@
     WAAS.togglePanel = toggle;
     launch.addEventListener("click", open);
     // El APK avisa cuando WhatsApp ya inició sesión: aparece el botón y se abre el panel.
-    WAAS.appReady = () => { if (!APP || wrap.classList.contains("ready")) return; wrap.classList.add("ready"); fitApp(); open(); };
+    WAAS.appReady = () => { if (!APP || wrap.classList.contains("ready")) return; wrap.classList.add("ready"); lastFit = ""; fitApp(); open(); };
+    WAAS.appLoggedOut = () => { if (!APP || !wrap.classList.contains("ready")) return; wrap.classList.remove("ready"); close(); lastFit = ""; fitApp(); };
     // Botón «Atrás» de Android: primero cierra el panel.
     window.DECHULU_BACK = () => { if (wrap.classList.contains("open")) { close(); return true; } return false; };
     WAAS._vg = { S, renderAudio, open, close, loadVisual, loadAudio, setAudioSource, pickEffect, resetAll, send, get box() { return box; } };

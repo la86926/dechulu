@@ -4,7 +4,7 @@ plugins {
 }
 
 // Versión: solo cambia appVersion. El versionCode sale de ella (2.0.0 -> 20000).
-val appVersion = "2.0.0"
+val appVersion = "2.0.1"
 val appVersionCode = appVersion.split(".").map { it.toInt() }.let { (a, b, c) -> a * 10000 + b * 100 + c }
 
 android {

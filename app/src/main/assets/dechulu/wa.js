@@ -158,6 +158,17 @@
     return ns("WAWebChatCollection").ChatCollection.getActive() || null;
   };
 
+  // ¿Ya hay sesión iniciada? En la pantalla del código QR los módulos existen, pero todavía no hay número propio.
+  W.isLoggedIn = function () {
+    try {
+      const Me = ns("WAWebUserPrefsMeUser");
+      for (const g of ["getMaybeMePnUser", "getMaybeMeLidUser"]) {
+        try { if (Me[g] && Me[g]()) return true; } catch (e) { /* siguiente */ }
+      }
+    } catch (e) { /* módulo aún no cargado */ }
+    return false;
+  };
+
   W.getSelfChat = async function () {
     const Me = ns("WAWebUserPrefsMeUser");
     const CC = ns("WAWebChatCollection").ChatCollection;
