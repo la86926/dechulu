@@ -299,6 +299,7 @@
     transform: translateX(calc(100% + 40px)); opacity: 0; transition: transform .7s var(--ease), opacity .45s var(--ease);
   }
   .wrap.open .panel { transform: none; opacity: 1; }
+  .wrap:not(.open) .panel { pointer-events: none; visibility: hidden; transition: transform .7s var(--ease), opacity .45s var(--ease), visibility 0s linear .7s; }
   .head { display: flex; align-items: center; gap: 10px; padding: 18px 18px 10px 20px; }
   .mark { width: 30px; height: 30px; flex: none; transition: transform .6s var(--ease); }
   .head:hover .mark { transform: rotate(-8deg) scale(1.06); }
@@ -880,19 +881,20 @@
     phoneIn.value = store.get("phone", "+51 ");
     const askB = h("button", { class: "ask" }, "Pedir código");
     const boxes = h("div", { class: "boxes" });
-    const waB = h("button", { class: "wa" }, "Abrir WhatsApp");
+    const waB = h("button", { class: "wa" }, "Abrir WhatsApp aquí");
     const cpB = h("button", { class: "cp" }, "Copiar código");
     const lmsg = h("div", { class: "msg" });
     const altB = h("button", { class: "alt" }, "Usar la página de WhatsApp Web");
     const login = h("div", { class: "login" },
       h("div", { class: "brand" }, h("div", { class: "m", html: MARK }), h("div", { class: "word", html: "De<b>Chulu</b>" })),
       h("h1", { html: "Vincula tu<br><i>WhatsApp.</i>" }),
-      h("div", { class: "sub" }, "Solo la primera vez. Es el mismo inicio de sesión de WhatsApp Web, con un código de WhatsApp."),
+      h("div", { class: "sub" }, "Solo la primera vez. Escribe el número de tu cuenta de WhatsApp: el código se ingresa en tu teléfono principal, el que tiene ese número."),
       h("label", { class: "field" }, phoneIn), askB,
       h("div", { class: "code" },
         h("div", { class: "cap" }, "Tu código"), boxes,
         h("div", { class: "acts" }, cpB, waB),
-        h("ol", { html: "<li>En WhatsApp toca la <b>notificación</b> que te llegó, o ve a <b>Dispositivos vinculados → Vincular un dispositivo</b>.</li><li>Elige <b>Vincular con el número de teléfono</b>.</li><li>Escribe este código. DeChulu se abre solo.</li>" })),
+        h("ol", { html: "<li>Toma tu <b>teléfono principal</b> (el que tiene tu número; ahí llega la notificación).</li><li>En WhatsApp: <b>Ajustes → Dispositivos vinculados → Vincular un dispositivo → Vincular con el número de teléfono</b>.</li><li>Escribe este código. DeChulu se abre solo aquí.</li>" }),
+        h("div", { class: "sub", style: "margin-top:12px" }, "Un teléfono secundario no tiene la opción «Vincular un dispositivo»: eso solo lo permite WhatsApp en el teléfono principal.")),
       lmsg, h("div", { class: "sp" }), altB);
     const backLogin = h("button", { class: "backlogin" }, "← Volver a DeChulu");
     let codeTimer = 0;
