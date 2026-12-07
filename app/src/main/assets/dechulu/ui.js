@@ -216,7 +216,7 @@
   // onBox(box) recibe la caja del texto en píxeles del lienzo, para arrastrar/rotar en la vista previa.
   function buildStyle(S, onBox) {
     const T = {
-      text: (S.text || "").trim(), font: S.font, color: S.color, size: S.textSize,
+      text: (S.text || "").replace(/^\s+|\s+$/g, ""), font: S.font, color: S.color, size: S.textSize,
       x: S.textX, y: S.textY, rot: S.textRot,
       outline: !!S.outline, outlineColor: S.outlineColor,
     };
@@ -232,9 +232,9 @@
           ctx.font = meme
             ? `900 ${size}px Impact, "Anton", "Arial Black", "Helvetica Neue", sans-serif`
             : `800 ${size}px "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif`;
-          const lines = wrapLines(ctx, body, side * 0.82).slice(0, 4);
+          const lines = body.split(/\r?\n/).flatMap((par) => (par.trim() ? wrapLines(ctx, par, side * 0.82) : [""])).slice(0, 6);
           const lh = size * 1.04;
-          const w = Math.max(...lines.map((l) => ctx.measureText(l).width));
+          const w = Math.max(size, ...lines.map((l) => ctx.measureText(l).width));
           const hgt = lh * lines.length;
           const cx = T.x * side, cy = T.y * side;
           ctx.save();
@@ -426,7 +426,7 @@
   .tbox.pulse { animation: pulse 1.6s var(--ease) 2; }
   @keyframes pulse { 50% { box-shadow: 0 0 0 4px rgba(181,124,255,.35); } }
   .tbox .aa { font: 800 17px/1 var(--sans); letter-spacing: -.04em; flex: none; background: var(--irid); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .tin { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: 700 18px/1.2 var(--sans); letter-spacing: -.03em; padding: 12px 0; outline: none; }
+  .tin { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: 700 18px/1.25 var(--sans); letter-spacing: -.03em; padding: 12px 0; outline: none; resize: none; overflow: hidden; display: block; max-height: 140px; }
   .tin::placeholder { color: var(--mute); font-weight: 600; }
   .tclr { width: 34px; height: 34px; border-radius: 12px; border: 0; background: var(--card); color: var(--mute); cursor: pointer; display: grid; place-items: center; flex: none; }
   .tclr:hover { color: var(--ink); }
@@ -837,7 +837,8 @@
         h("div", { class: "lbl" }, h("span", null, "Intensidad del efecto")), amtS.el));
 
     // 03 — Texto
-    const tin = h("input", { class: "tin", placeholder: "Escribe el texto de tu sticker…", maxlength: "60", spellcheck: false });
+    const tin = h("textarea", { class: "tin", rows: "1", placeholder: "Escribe el texto de tu sticker…", maxlength: "120", spellcheck: false });
+    const growTin = () => { tin.style.height = "auto"; tin.style.height = tin.scrollHeight + "px"; };
     const tClr = h("button", { class: "tclr", title: "Borrar texto", html: ICON.close });
     const tbox = h("label", { class: "tbox" }, h("span", { class: "aa" }, "Aa"), tin, tClr);
     const fontSeg = segmented([["meme", "Meme"], ["limpia", "Limpia"]], (v) => { S.font = v; invalidate(); });
@@ -1525,7 +1526,7 @@
       resetVisual();
       Object.assign(S, DEFAULTS(), { aSrc: "none", slots: { file: null, rec: null }, result: null, building: false, sendWhenReady: false, buildErr: null, vStart: 0, vEnd: 0 });
       renderCache = { key: null, buf: null, fileRef: null };
-      tin.value = ""; fontSeg.set(S.font); sizeS.set(100); colorSw.set(S.color);
+      tin.value = ""; growTin(); fontSeg.set(S.font); sizeS.set(100); colorSw.set(S.color);
       fitSeg.set(S.fit); zoomS.set(100); outTg.classList.add("on"); outSw.set(S.outlineColor);
       pickEffectQuiet("normal"); amtS.set(100);
       aName.textContent = "Subir audio"; aSub.textContent = "MP3 · M4A · WAV · o un video"; aBtn.textContent = "Elegir"; recT.textContent = "00:00.0";
@@ -1592,10 +1593,12 @@
     aPick.addEventListener("dragover", (e) => { e.preventDefault(); aPick.classList.add("drag"); });
     aPick.addEventListener("dragleave", () => aPick.classList.remove("drag"));
     aPick.addEventListener("drop", (e) => { e.preventDefault(); aPick.classList.remove("drag"); const f = e.dataTransfer.files[0]; if (f) loadAudio(f, "file"); });
-    tin.addEventListener("input", () => { S.text = tin.value; tbox.classList.remove("pulse"); invalidate(); });
+    tin.addEventListener("input", () => { S.text = tin.value; growTin(); tbox.classList.remove("pulse"); invalidate(); });
+    // Shift+Enter: salto de línea. Enter solo: no hace nada (así no se cuela un salto sin querer).
+    tin.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) e.preventDefault(); });
     tin.addEventListener("focus", () => { tfocus = true; kick(); });
     tin.addEventListener("blur", () => { tfocus = false; kick(); });
-    tClr.addEventListener("click", (e) => { e.preventDefault(); tin.value = ""; S.text = ""; invalidate(); tin.focus(); });
+    tClr.addEventListener("click", (e) => { e.preventDefault(); tin.value = ""; S.text = ""; growTin(); invalidate(); tin.focus(); });
     centerB.addEventListener("click", () => { S.textX = 0.5; S.textY = 0.5; invalidate(); });
     straightB.addEventListener("click", () => { S.textRot = 0; invalidate(); });
     outTg.addEventListener("click", () => { S.outline = !S.outline; outTg.classList.toggle("on", S.outline); invalidate(); });
