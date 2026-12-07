@@ -21,27 +21,8 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: actions/setup-go@v5
-        with:
-          go-version: "1.26.x"
-          cache-dependency-path: engine/go.sum
-
       - name: SDK de Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null || true
-
-      # El motor de WhatsApp se compila desde su código fuente (engine/). Si falla, se usa el incluido.
-      - name: Motor de WhatsApp (código fuente)
-        id: engine
-        continue-on-error: true
-        run: |
-          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
-          bash engine/build.sh
-
-      - name: Motor incluido (respaldo)
-        if: steps.engine.outcome != 'success'
-        run: |
-          echo "::warning::No se pudo recompilar el motor; se usa app/libs/waengine.aar del repositorio."
-          git checkout -- app/libs/waengine.aar engine/go.mod engine/go.sum || true
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -59,6 +40,6 @@ jobs:
         with:
           tag_name: v${{ env.VERSION }}
           name: DeChulu ${{ env.VERSION }}
-          body: "Descarga **DeChulu.apk** en tu Android y ábrelo para instalarlo. Necesita Android 10 o más reciente para los stickers con sonido."
+          body: "Descarga **DeChulu.apk** en tu Android y ábrelo para instalarlo."
           files: dist/DeChulu.apk
           make_latest: "true"
